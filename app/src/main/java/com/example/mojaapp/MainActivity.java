@@ -21,10 +21,7 @@ public class MainActivity extends Activity {
     w=new WebView(this);
     FrameLayout root=new FrameLayout(this);
     root.addView(w,new FrameLayout.LayoutParams(-1,-1));
-    TextView wm=new TextView(this);
-    wm.setText("Generated to apk by TappTechnical"); wm.setTextSize(10); wm.setTextColor(Color.WHITE);
-    wm.setBackgroundColor(0x99000000); wm.setPadding(12,4,12,4); wm.setClickable(false);
-    root.addView(wm,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END));
+    
     setContentView(root);
     
     WebSettings s=w.getSettings();
