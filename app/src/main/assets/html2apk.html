@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>HTML → Android</title>
+<meta name="claude:search" content="Konwerter, który zamienia aplikację HTML (pliki HTML, CSS, JS) w projekt Android Studio z WebView w pliku ZIP. Wybierasz nazwę, pakiet, ikonę, orientację, pełny ekran i uprawnienia. Zawiera workflow GitHub Actions do darmowego budowania APK.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1e24;--mut:#6a7280;--bd:#dfe3ea;--ac:#2f6df6;--ok:#17803d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171b;--card:#1f2228;--tx:#eceff4;--mut:#99a1b0;--bd:#323743;--ac:#6b9bff;--ok:#4cc27a}}
+:root[data-theme="dark"]{--bg:#15171b;--card:#1f2228;--tx:#eceff4;--mut:#99a1b0;--bd:#323743;--ac:#6b9bff;--ok:#4cc27a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0 2px}p.s{color:var(--mut);margin:0 0 14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px}
+label{display:block;font-size:.88rem;color:var(--mut);margin:8px 0 3px}
+input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+input[type=color]{width:100%;height:42px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);padding:2px}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{display:flex;gap:10px;align-items:center;padding:7px 0;color:var(--tx);font-size:1rem;margin:0}
+.k input{width:20px;height:20px;accent-color:var(--ac)}
+.f{border:2px dashed var(--bd);border-radius:12px;padding:16px;text-align:center;color:var(--mut)}
+.f button,.go{border:0;background:var(--ac);color:#fff;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600}
+.go{width:100%;padding:14px;font-size:1.05rem}
+.f button+button{margin-left:6px;background:transparent;color:var(--ac);border:1px solid var(--ac)}
+#fl{font-size:.85rem;color:var(--mut);margin-top:8px;word-break:break-all}
+#lg{white-space:pre-wrap;font:.85rem/1.4 ui-monospace,Menlo,monospace;color:var(--mut)}
+#lg b{color:var(--ok)}
+</style>
+</head>
+<body>
+<main>
+<h1>HTML → Android</h1>
+<p class="s">Wgraj aplikację, ustaw opcje i pobierz gotowy plik APK na telefon.</p>
+
+<div class="c"><h2>1. Pliki aplikacji</h2>
+<div class="f">
+<button id="b1">Wybierz pliki</button><button id="b2">Wybierz folder</button>
+<div id="fl">Nic nie wybrano</div></div>
+<input id="i1" type="file" multiple hidden><input id="i2" type="file" webkitdirectory hidden>
+<label>Plik startowy</label><select id="st"></select></div>
+
+<div class="c"><h2>2. Aplikacja</h2>
+<label>Nazwa aplikacji</label><input id="nm" type="text" value="Moja aplikacja">
+<label>Nazwa pakietu</label><input id="pk" type="text" value="com.example.mojaapp" autocapitalize="off">
+<div class="r"><div><label>Wersja</label><input id="vn" type="text" value="1.0"></div><div><label>Kod wersji</label><input id="vc" type="number" value="1" min="1"></div></div>
+<label>Ikona (opcjonalnie, PNG/JPG)</label><input id="ic" type="file" accept="image/*">
+<div class="r"><div><label>Kolor ikony (gdy brak pliku)</label><input id="ik" type="color" value="#2f6df6"></div><div><label>Kolor paska statusu</label><input id="sb" type="color" value="#000000"></div></div></div>
+
+<div class="c"><h2>3. Opcje</h2>
+<label>Orientacja ekranu</label>
+<select id="or"><option value="unspecified">Automatyczna</option><option value="portrait">Tylko pionowo</option><option value="landscape">Tylko poziomo</option></select>
+<label class="k"><input id="fs" type="checkbox"> Pełny ekran (ukryj paski systemowe)</label>
+<label class="k"><input id="ka" type="checkbox"> Nie wygaszaj ekranu</label>
+<label class="k"><input id="ex" type="checkbox" checked> Linki http(s) otwieraj w przeglądarce</label>
+<label class="k"><input id="in" type="checkbox" checked> Dostęp do internetu</label>
+<label class="k"><input id="cm" type="checkbox"> Aparat i mikrofon</label>
+<label class="k"><input id="gp" type="checkbox"> Lokalizacja (GPS)</label>
+<label class="k"><input id="vb" type="checkbox"> Wibracje</label>
+<label class="k"><input id="wm" type="checkbox"> Mały znak wodny „Generated to apk by TappTechnical”</label>
+</div>
+
+<div class="c"><h2>4. Budowanie APK (GitHub, za darmo)</h2>
+<label>Token GitHub</label><input id="tk" type="password" placeholder="ghp_..." autocomplete="off">
+<label>Nazwa repozytorium (zostanie utworzone)</label><input id="rp" type="text" placeholder="moja-aplikacja" autocapitalize="off">
+<p class="s" style="font-size:.82rem;margin:8px 0 0">Token: github.com/settings/tokens/new → Classic → zaznacz <b>repo</b> i <b>workflow</b>. Repozytorium będzie publiczne (potrzebne do darmowego budowania). Token nie opuszcza Twojej przeglądarki poza zapytania do GitHub.</p></div>
+
+<button class="go" id="go">Zbuduj APK</button>
+<div class="c" style="margin-top:12px"><div id="lg">Gotowe do pracy.</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let files=[];
+const log=(t,b)=>{$('lg').innerHTML=(b?'<b>'+t+'</b>':t)};
+function setFiles(list){
+  files=[...list].map(f=>{let p=f.webkitRelativePath||f.name;if(f.webkitRelativePath)p=p.split('/').slice(1).join('/');return{f,p}}).filter(x=>x.p);
+  const h=files.filter(x=>/\.html?$/i.test(x.p));
+  $('st').innerHTML=h.map(x=>`<option>${x.p}</option>`).join('');
+  const idx=h.find(x=>/^index\.html?$/i.test(x.p));if(idx)$('st').value=idx.p;
+  $('fl').textContent=files.length?files.length+' plików':'Nic nie wybrano';
+  if(files.length&&!h.length)log('Uwaga: brak pliku .html w wybranych plikach.');
+}
+$('b1').onclick=()=>$('i1').click();$('b2').onclick=()=>$('i2').click();
+$('i1').onchange=e=>setFiles(e.target.files);$('i2').onchange=e=>setFiles(e.target.files);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,"\\'");
+function mkIcon(){return new Promise(res=>{
+  const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');
+  const done=()=>c.toBlob(res,'image/png');const f=$('ic').files[0];
+  if(f){const im=new Image();im.onload=()=>{x.drawImage(im,0,0,192,192);done()};im.onerror=()=>{def();done()};im.src=URL.createObjectURL(f)}
+  else{def();done()}
+  function def(){x.fillStyle=$('ik').value;x.fillRect(0,0,192,192);x.fillStyle='#fff';x.font='bold 110px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(($('nm').value.trim()[0]||'A').toUpperCase(),96,102)}
+})}
+$('go').onclick=async()=>{
+  try{
+    const pkg=$('pk').value.trim(),name=$('nm').value.trim()||'App';
+    if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg))return log('Błędna nazwa pakietu. Przykład: com.firma.aplikacja');
+    if(!files.length)return log('Najpierw wybierz pliki aplikacji.');
+    const start=$('st').value;if(!start)return log('Brak pliku startowego .html.');
+    log('Generuję…');
+    const z={map:{},file(p,c){this.map[p]=c}},A='app/src/main/',o=id=>$(id).checked;
+    const perms=[];if(o('in'))perms.push('INTERNET','ACCESS_NETWORK_STATE');
+    if(o('cm'))perms.push('CAMERA','RECORD_AUDIO','MODIFY_AUDIO_SETTINGS');
+    if(o('gp'))perms.push('ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION');
+    if(o('vb'))perms.push('VIBRATE');
+    const rt=[];if(o('cm'))rt.push('"android.permission.CAMERA"','"android.permission.RECORD_AUDIO"');
+    if(o('gp'))rt.push('"android.permission.ACCESS_FINE_LOCATION"');
+    const sbc=parseInt($('sb').value.slice(1),16);
+    z.file('settings.gradle',`pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}
+dependencyResolutionManagement{repositories{google();mavenCentral()}}
+rootProject.name='${esc(name).replace(/[^\w ]/g,'')||'App'}'
+include ':app'
+`);
+    z.file('build.gradle',`plugins{id 'com.android.application' version '8.2.2' apply false}\n`);
+    z.file('gradle.properties','org.gradle.jvmargs=-Xmx2g\nandroid.useAndroidX=false\n');
+    z.file('app/build.gradle',`plugins{id 'com.android.application'}
+android{
+  namespace '${pkg}'
+  compileSdk 34
+  defaultConfig{applicationId '${pkg}';minSdk 21;targetSdk 34;versionCode ${parseInt($('vc').value)||1};versionName '${esc($('vn').value)||'1.0'}'}
+  compileOptions{sourceCompatibility JavaVersion.VERSION_1_8;targetCompatibility JavaVersion.VERSION_1_8}
+}
+`);
+    z.file(A+'AndroidManifest.xml',`<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+${perms.map(p=>`  <uses-permission android:name="android.permission.${p}"/>`).join('\n')}
+  <application android:label="${name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="true" android:hardwareAccelerated="true" android:allowBackup="true">
+    <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="${$('or').value}" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>
+`);
+    z.file(A+'java/'+pkg.replace(/\./g,'/')+'/MainActivity.java',`package ${pkg};
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.*;
+import android.view.Gravity;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+public class MainActivity extends Activity {
+  WebView w; ValueCallback<Uri[]> cb;
+  @Override protected void onCreate(Bundle b){
+    super.onCreate(b);
+    if(Build.VERSION.SDK_INT>=21) getWindow().setStatusBarColor(${sbc|0xFF000000|0});
+    ${o('ka')?'getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);':''}
+    w=new WebView(this);
+    FrameLayout root=new FrameLayout(this);
+    root.addView(w,new FrameLayout.LayoutParams(-1,-1));
+    ${o('wm')?`TextView wm=new TextView(this);
+    wm.setText("Generated to apk by TappTechnical"); wm.setTextSize(10); wm.setTextColor(Color.WHITE);
+    wm.setBackgroundColor(0x99000000); wm.setPadding(12,4,12,4); wm.setClickable(false);
+    root.addView(wm,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END));`:''}
+    setContentView(root);
+    ${o('fs')?'hideBars();':''}
+    WebSettings s=w.getSettings();
+    s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(true);
+    s.setAllowFileAccessFromFileURLs(true); s.setAllowUniversalAccessFromFileURLs(true);
+    s.setMediaPlaybackRequiresUserGesture(false); s.setGeolocationEnabled(true);
+    w.setWebViewClient(new WebViewClient(){
+      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){
+        Uri u=r.getUrl(); String sc=u.getScheme();
+        if(${o('ex')} && sc!=null && sc.startsWith("http")){ startActivity(new Intent(Intent.ACTION_VIEW,u)); return true; }
+        return false;
+      }
+    });
+    w.setWebChromeClient(new WebChromeClient(){
+      @Override public void onPermissionRequest(final PermissionRequest r){
+        runOnUiThread(new Runnable(){ public void run(){ r.grant(r.getResources()); }});
+      }
+      @Override public void onGeolocationPermissionsShowPrompt(String o, GeolocationPermissions.Callback c){ c.invoke(o,true,false); }
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p){
+        cb=c; try{ startActivityForResult(p.createIntent(),1); }catch(Exception e){ cb=null; return false; } return true;
+      }
+    });
+    ${rt.length?`if(Build.VERSION.SDK_INT>=23) requestPermissions(new String[]{${rt.join(',')}},1);`:''}
+    w.loadUrl("file:///android_asset/${start.replace(/"/g,'\\"')}");
+  }
+  @Override protected void onActivityResult(int q,int r,Intent d){
+    if(q==1&&cb!=null){ cb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r,d)); cb=null; }
+  }
+  void hideBars(){
+    getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+  }
+  @Override public void onWindowFocusChanged(boolean f){ super.onWindowFocusChanged(f); ${o('fs')?'if(f) hideBars();':''} }
+  @Override public void onBackPressed(){ if(w.canGoBack()) w.goBack(); else super.onBackPressed(); }
+  @Override protected void onPause(){ super.onPause(); w.onPause(); }
+  @Override protected void onResume(){ super.onResume(); w.onResume(); }
+}
+`);
+    z.file(A+'res/mipmap-xxxhdpi/ic_launcher.png',await mkIcon());
+    for(const x of files)z.file(A+'assets/'+x.p,x.f);
+    z.file('.github/workflows/build.yml',`name: Build APK
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: 8.7}
+      - run: gradle assembleDebug
+      - run: gh release create "v$GITHUB_RUN_NUMBER" app/build/outputs/apk/debug/app-debug.apk --title "v$GITHUB_RUN_NUMBER" --notes "APK"
+        env:
+          GH_TOKEN: \${{ github.token }}
+`);
+    z.file('README.txt',`Projekt Android (WebView) dla: ${name}
+
+Jak zrobić APK:
+A) Android Studio: File > Open > wybierz ten folder > Build > Build APK(s).
+B) Bez instalowania czegokolwiek: wrzuć zawartość do repozytorium GitHub.
+   Zakładka Actions > Build APK > po zakończeniu pobierz artefakt "apk".
+C) Terminal (Gradle 8.7 + JDK 17 + Android SDK): gradle assembleDebug
+   Wynik: app/build/outputs/apk/debug/app-debug.apk
+
+Pliki aplikacji są w app/src/main/assets/.
+`);
+    const tk=$('tk').value.trim();if(!tk)return log('Podaj token GitHub (sekcja 4).');
+    const rn=($('rp').value.trim()||pkg.split('.').pop()).replace(/[^\w.-]/g,'-');
+    const H={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const gh=async(m,u,b)=>{const r=await fetch('https://api.github.com'+u,{method:m,headers:H,body:b?JSON.stringify(b):undefined});let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,s:r.status,j}};
+    const b64=v=>typeof v==='string'?Promise.resolve(btoa(unescape(encodeURIComponent(v)))):new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(v)});
+    let r=await gh('GET','/user');if(!r.ok)return log('Token nieprawidłowy ('+r.s+').');
+    const me=r.j.login,rp='/repos/'+me+'/'+rn;
+    r=await gh('POST','/user/repos',{name:rn,private:false,auto_init:true,description:'Android app (HTML to APK)'});
+    if(!r.ok&&r.s!==422)return log('Nie udało się utworzyć repozytorium: '+(r.j&&r.j.message));
+    let br=null;for(let i=0;i<10&&!br;i++){const q=await gh('GET',rp);if(q.ok)br=q.j.default_branch;else await sleep(1500)}
+    if(!br)return log('Repozytorium jest niedostępne.');
+    const ent=Object.entries(z.map);let n=0;
+    for(const [p,v] of ent){
+      log('Wysyłam '+(++n)+'/'+ent.length+': '+p);
+      const e=encodeURI(p),g=await gh('GET',rp+'/contents/'+e+'?ref='+br);
+      const body={message:'build',content:await b64(v),branch:br};if(g.ok&&g.j.sha)body.sha=g.j.sha;
+      const u=await gh('PUT',rp+'/contents/'+e,body);
+      if(!u.ok)return log('Błąd wysyłania '+p+': '+(u.j&&u.j.message));
+    }
+    log('Uruchamiam budowanie…');
+    const t0=Date.now()-10000;let ok=false;
+    for(let i=0;i<10&&!ok;i++){const d=await gh('POST',rp+'/actions/workflows/build.yml/dispatches',{ref:br});ok=d.ok;if(!ok)await sleep(3000)}
+    if(!ok)return log('Nie udało się uruchomić budowania. Token musi mieć zakresy repo i workflow.');
+    let run=null;
+    for(let i=0;i<120;i++){
+      await sleep(6000);
+      const q=await gh('GET',rp+'/actions/runs?event=workflow_dispatch&per_page=5');
+      const x=q.ok&&q.j.workflow_runs.find(w=>new Date(w.created_at)>t0);
+      if(x){run=x;log('Budowanie: '+x.status+' ('+Math.round((Date.now()-t0)/1000)+' s). Zwykle 3–6 minut, nie zamykaj strony.');if(x.status==='completed')break}
+    }
+    if(!run||run.conclusion!=='success')return log('Budowanie nie powiodło się. Szczegóły: '+(run?run.html_url:'brak uruchomienia'));
+    const rel=await gh('GET',rp+'/releases/latest'),as=rel.ok&&rel.j.assets[0];
+    if(!as)return log('Nie znaleziono pliku APK w wydaniu.');
+    $('lg').innerHTML='<b>Gotowe!</b><br><br><a class="go" style="display:block;text-align:center;text-decoration:none" href="'+as.browser_download_url+'">Pobierz plik instalacyjny (APK)</a><br>Otwórz pobrany plik na telefonie i zezwól na instalację z tego źródła.';
+  }catch(e){log('Błąd: '+e.message)}
+};
+</script>
+</body>
+</html>
